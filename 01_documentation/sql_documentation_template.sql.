@@ -1,9 +1,14 @@
+```sql
 -- =============================================================================
 -- SQL DATA TOOLKIT
--- File       : sql_documentation_template.sql
--- Category   : Documentation
--- Purpose    : Document tables, columns and business rules.
--- SQL Dialect: Adapt according to your database system.
+-- File        : sql_documentation_template.sql
+-- Category    : Documentation
+-- Purpose     : Document database tables, columns and business rules.
+-- Compatibility:
+--   - Databricks / Spark SQL : Supported (adapt catalog/schema references)
+--   - PostgreSQL             : Supported
+--   - MySQL                  : Partial (documentation syntax differs)
+--   - SQLite                 : Partial (documentation stored externally)
 -- =============================================================================
 
 
@@ -12,8 +17,8 @@
 -- =============================================================================
 
 -- Project name       : {{PROJECT_NAME}}
--- Database           : {{DATABASE_NAME}}
--- Dataset / Schema   : {{SCHEMA_NAME}}
+-- Database / Catalog : {{DATABASE_NAME}}
+-- Schema             : {{SCHEMA_NAME}}
 -- Table              : {{TABLE_NAME}}
 -- Author             : {{AUTHOR}}
 -- Creation date      : {{DATE}}
@@ -24,59 +29,65 @@
 -- 2. TABLE DOCUMENTATION
 -- =============================================================================
 
--- Objective:
--- Describe the purpose and business meaning of the table.
+-- Complete the following information before documenting the table.
 
-COMMENT ON TABLE {{DATABASE}}.{{SCHEMA}}.{{TABLE}} IS
-'Grain: {{TABLE_GRAIN}}.
-Source: {{DATA_SOURCE}}.
-Refresh frequency: {{REFRESH_FREQUENCY}}.
-Owner: {{DATA_OWNER}}.
-Business rules: {{BUSINESS_RULES}}.
-Points of attention: {{POINTS_OF_ATTENTION}}';
+-- Table purpose      : {{TABLE_PURPOSE}}
+-- Table grain        : {{TABLE_GRAIN}}
+-- Data source        : {{DATA_SOURCE}}
+-- Refresh frequency  : {{REFRESH_FREQUENCY}}
+-- Data owner         : {{DATA_OWNER}}
+-- Business rules     : {{BUSINESS_RULES}}
+-- Points of attention: {{POINTS_OF_ATTENTION}}
 
 
 -- =============================================================================
 -- 3. COLUMN DOCUMENTATION
 -- =============================================================================
 
--- Primary key
-COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{PRIMARY_KEY}} IS
-'Unique identifier of each record.';
+-- List and describe the important columns of your table.
 
--- Foreign key
-COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{FOREIGN_KEY}} IS
-'Reference to {{REFERENCED_TABLE}}.';
+-- Column 1: {{COLUMN_1}}
+-- Description: {{COLUMN_1_DESCRIPTION}}
+-- Data type: {{COLUMN_1_DATA_TYPE}}
+-- Nullable: {{COLUMN_1_NULLABLE}}
 
--- Business columns
-COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{COLUMN_1}} IS
-'{{COLUMN_1_DESCRIPTION}}';
+-- Column 2: {{COLUMN_2}}
+-- Description: {{COLUMN_2_DESCRIPTION}}
+-- Data type: {{COLUMN_2_DATA_TYPE}}
+-- Nullable: {{COLUMN_2_NULLABLE}}
 
-COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{COLUMN_2}} IS
-'{{COLUMN_2_DESCRIPTION}}';
-
-COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{COLUMN_3}} IS
-'{{COLUMN_3_DESCRIPTION}}';
+-- Column 3: {{COLUMN_3}}
+-- Description: {{COLUMN_3_DESCRIPTION}}
+-- Data type: {{COLUMN_3_DATA_TYPE}}
+-- Nullable: {{COLUMN_3_NULLABLE}}
 
 
 -- =============================================================================
 -- 4. TABLE STRUCTURE
 -- =============================================================================
 
--- Inspect available columns and their data types.
--- Adapt this query to your database system.
+-- Inspect the table structure.
+-- Adapt this query according to your SQL engine.
 
-SELECT
-    column_name,
-    data_type,
-    is_nullable
-FROM {{INFORMATION_SCHEMA_COLUMNS}}
-WHERE table_name = '{{TABLE}}'
-ORDER BY ordinal_position;
+-- DATAbRICKS / SPARK SQL:
+-- DESCRIBE TABLE {{TABLE_NAME}};
+
+-- POSTGRESQL:
+-- SELECT column_name, data_type, is_nullable
+-- FROM information_schema.columns
+-- WHERE table_schema = '{{SCHEMA_NAME}}'
+--   AND table_name = '{{TABLE_NAME}}'
+-- ORDER BY ordinal_position;
+
+-- MYSQL:
+-- DESCRIBE {{TABLE_NAME}};
+
+-- SQLITE:
+-- PRAGMA table_info('{{TABLE_NAME}}');
 
 
 -- =============================================================================
--- 5. PRIMARY KEY CHECK
+-- 5. PRIMARY KEY VALIDATION
 -- =============================================================================
 
 -- Identify potential duplicate primary keys.
@@ -85,43 +96,55 @@ ORDER BY ordinal_position;
 SELECT
     {{PRIMARY_KEY}},
     COUNT(*) AS occurrences
-FROM {{DATABASE}}.{{SCHEMA}}.{{TABLE}}
+FROM {{TABLE_REFERENCE}}
 GROUP BY {{PRIMARY_KEY}}
 HAVING COUNT(*) > 1;
 
 
+-- Check missing primary key values.
+-- Expected result: 0.
+
+SELECT COUNT(*) AS null_primary_keys
+FROM {{TABLE_REFERENCE}}
+WHERE {{PRIMARY_KEY}} IS NULL;
+
+
 -- =============================================================================
--- 6. FOREIGN KEY CHECK
+-- 6. FOREIGN KEY VALIDATION
 -- =============================================================================
 
 -- Identify records without a corresponding reference.
--- Adapt the join according to the actual relationship.
+-- Expected result: 0 rows.
 
 SELECT
     source.{{FOREIGN_KEY}}
-FROM {{DATABASE}}.{{SCHEMA}}.{{TABLE}} AS source
-LEFT JOIN {{DATABASE}}.{{REFERENCE_SCHEMA}}.{{REFERENCE_TABLE}} AS reference
+FROM {{TABLE_REFERENCE}} AS source
+LEFT JOIN {{REFERENCE_TABLE}} AS reference
     ON source.{{FOREIGN_KEY}} = reference.{{REFERENCE_KEY}}
-WHERE reference.{{REFERENCE_KEY}} IS NULL;
+WHERE source.{{FOREIGN_KEY}} IS NOT NULL
+  AND reference.{{REFERENCE_KEY}} IS NULL;
 
 
 -- =============================================================================
 -- 7. DOCUMENTATION CHECKLIST
 -- =============================================================================
 
--- [ ] Table description completed
+-- [ ] Table purpose documented
 -- [ ] Table grain identified
 -- [ ] Data source documented
 -- [ ] Refresh frequency documented
--- [ ] Table owner identified
+-- [ ] Data owner identified
 -- [ ] Primary key identified
 -- [ ] Foreign keys identified
--- [ ] Business columns documented
+-- [ ] Important columns described
 -- [ ] Business rules documented
 -- [ ] Points of attention documented
--- [ ] Structure and relationships checked
+-- [ ] Table structure inspected
+-- [ ] Primary key validated
+-- [ ] Foreign key relationships validated
 
 
 -- =============================================================================
 -- END OF TEMPLATE
 -- =============================================================================
+```
