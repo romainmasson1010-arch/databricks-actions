@@ -1,0 +1,127 @@
+-- =============================================================================
+-- SQL DATA TOOLKIT
+-- File       : sql_documentation_template.sql
+-- Category   : Documentation
+-- Purpose    : Document tables, columns and business rules.
+-- SQL Dialect: Adapt according to your database system.
+-- =============================================================================
+
+
+-- =============================================================================
+-- 1. PROJECT INFORMATION
+-- =============================================================================
+
+-- Project name       : {{PROJECT_NAME}}
+-- Database           : {{DATABASE_NAME}}
+-- Dataset / Schema   : {{SCHEMA_NAME}}
+-- Table              : {{TABLE_NAME}}
+-- Author             : {{AUTHOR}}
+-- Creation date      : {{DATE}}
+-- Description        : {{PROJECT_DESCRIPTION}}
+
+
+-- =============================================================================
+-- 2. TABLE DOCUMENTATION
+-- =============================================================================
+
+-- Objective:
+-- Describe the purpose and business meaning of the table.
+
+COMMENT ON TABLE {{DATABASE}}.{{SCHEMA}}.{{TABLE}} IS
+'Grain: {{TABLE_GRAIN}}.
+Source: {{DATA_SOURCE}}.
+Refresh frequency: {{REFRESH_FREQUENCY}}.
+Owner: {{DATA_OWNER}}.
+Business rules: {{BUSINESS_RULES}}.
+Points of attention: {{POINTS_OF_ATTENTION}}';
+
+
+-- =============================================================================
+-- 3. COLUMN DOCUMENTATION
+-- =============================================================================
+
+-- Primary key
+COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{PRIMARY_KEY}} IS
+'Unique identifier of each record.';
+
+-- Foreign key
+COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{FOREIGN_KEY}} IS
+'Reference to {{REFERENCED_TABLE}}.';
+
+-- Business columns
+COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{COLUMN_1}} IS
+'{{COLUMN_1_DESCRIPTION}}';
+
+COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{COLUMN_2}} IS
+'{{COLUMN_2_DESCRIPTION}}';
+
+COMMENT ON COLUMN {{DATABASE}}.{{SCHEMA}}.{{TABLE}}.{{COLUMN_3}} IS
+'{{COLUMN_3_DESCRIPTION}}';
+
+
+-- =============================================================================
+-- 4. TABLE STRUCTURE
+-- =============================================================================
+
+-- Inspect available columns and their data types.
+-- Adapt this query to your database system.
+
+SELECT
+    column_name,
+    data_type,
+    is_nullable
+FROM {{INFORMATION_SCHEMA_COLUMNS}}
+WHERE table_name = '{{TABLE}}'
+ORDER BY ordinal_position;
+
+
+-- =============================================================================
+-- 5. PRIMARY KEY CHECK
+-- =============================================================================
+
+-- Identify potential duplicate primary keys.
+-- Expected result: 0 rows.
+
+SELECT
+    {{PRIMARY_KEY}},
+    COUNT(*) AS occurrences
+FROM {{DATABASE}}.{{SCHEMA}}.{{TABLE}}
+GROUP BY {{PRIMARY_KEY}}
+HAVING COUNT(*) > 1;
+
+
+-- =============================================================================
+-- 6. FOREIGN KEY CHECK
+-- =============================================================================
+
+-- Identify records without a corresponding reference.
+-- Adapt the join according to the actual relationship.
+
+SELECT
+    source.{{FOREIGN_KEY}}
+FROM {{DATABASE}}.{{SCHEMA}}.{{TABLE}} AS source
+LEFT JOIN {{DATABASE}}.{{REFERENCE_SCHEMA}}.{{REFERENCE_TABLE}} AS reference
+    ON source.{{FOREIGN_KEY}} = reference.{{REFERENCE_KEY}}
+WHERE reference.{{REFERENCE_KEY}} IS NULL;
+
+
+-- =============================================================================
+-- 7. DOCUMENTATION CHECKLIST
+-- =============================================================================
+
+-- [ ] Table description completed
+-- [ ] Table grain identified
+-- [ ] Data source documented
+-- [ ] Refresh frequency documented
+-- [ ] Table owner identified
+-- [ ] Primary key identified
+-- [ ] Foreign keys identified
+-- [ ] Business columns documented
+-- [ ] Business rules documented
+-- [ ] Points of attention documented
+-- [ ] Structure and relationships checked
+
+
+-- =============================================================================
+-- END OF TEMPLATE
+-- =============================================================================
